@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "a-share-quant-qp-showcase"
 version = "1.0.0"
-description = "Desensitized A-share quantitative portfolio construction, PIT risk model, convex QP, futures hedging, and multiple-testing audit infrastructure."
+description = "A-share multi-factor alpha, convex QP portfolio construction, market-neutral futures hedging, and DSR anti-overfitting research codebase."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"

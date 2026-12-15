@@ -308,8 +308,8 @@ def _save_showcase_figure(
         alpha=0.92,
         label="Benchmark QP",
     )
-    ax1.axvline(0.25, color=c_accent, linewidth=1.2, linestyle="--", label="Core Box (±0.25σ)")
-    ax1.axvline(0.35, color=c_amber, linewidth=1.1, linestyle=":", label="Sec. Box (±0.35σ)")
+    ax1.axvline(0.25, color=c_accent, linewidth=1.2, linestyle="--", label="Core Bound (±0.25σ)")
+    ax1.axvline(0.35, color=c_amber, linewidth=1.1, linestyle=":", label="Sec. Bound (±0.35σ)")
     ax1.set_yticks(y_pos)
     ax1.set_yticklabels(style_names)
     ax1.invert_yaxis()
