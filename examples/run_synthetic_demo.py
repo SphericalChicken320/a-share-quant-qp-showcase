@@ -396,7 +396,7 @@ def _save_showcase_figure(
     ax2.spines["right"].set_visible(False)
 
     fig.suptitle(
-        "A-Share Quant QP & Risk Infrastructure Showcase — Synthetic End-to-End Demo (Zero External Data)",
+        "A-Share Multi-Factor & Convex QP Research Showcase — Synthetic End-to-End Demo (Zero External Data)",
         fontsize=11.5,
         fontweight="bold",
         y=0.975,
@@ -419,7 +419,7 @@ def main() -> None:
 
     t_start = time.perf_counter()
     print("=" * 78)
-    print("A-Share Quant QP & Risk Infrastructure Showcase — Synthetic End-to-End Demo")
+    print("A-Share Multi-Factor & Convex QP Research Showcase — Synthetic End-to-End Demo")
     print("=" * 78)
 
     mkt = _generate_synthetic_market(n_sessions=320, n_stocks=120, seed=42)
@@ -486,7 +486,7 @@ def main() -> None:
     )
     print(
         f"    Purged WF Splits (5d gap)        : {len(wf_splits)} folds | "
-        f"Analytical Dual-Track Blend IR (rho=0.10): {blend_ir_demo:.2f}"
+        f"Analytical Linear+ML Blend IR (rho=0.10): {blend_ir_demo:.2f}"
     )
 
     # 3. Strictly Causal 8-Dim Lite-Barra Style Panels
