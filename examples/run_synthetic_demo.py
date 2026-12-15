@@ -365,13 +365,13 @@ def main() -> None:
     m_qp = compute_return_metrics(ex_qp, idx_ret=tr_eval)
     m_naive = compute_return_metrics(ex_naive, idx_ret=tr_eval)
 
-    print("\n[3] Index Enhancement Comparison (Synthetic Weekly Rebalance, vs. PIT TR)")
+    print("\n[3] Index Enhancement Comparison (Synthetic Weekly Rebalance, 1x Cost vs. PIT TR)")
     print(
-        f"    QP Tier-0 Exact Optimal Rate     : {tier0_count}/{total_rebal} "
+        f"    QP Exact Optimal Rate (Tier-0)   : {tier0_count}/{total_rebal} "
         f"({100.0 * tier0_count / max(total_rebal, 1):.1f}%), max |style| = {max_style_observed:.3f} sigma"
     )
     print(
-        f"    {'Arm':<18} {'Ann Excess':>11} {'IR':>7} {'TE':>8} {'ExMDD':>8} "
+        f"    {'Portfolio':<18} {'Ann Excess':>11} {'IR':>7} {'TE':>8} {'ExMDD':>8} "
         f"{'Avg 1-Way Turn':>15}"
     )
     print(
@@ -399,10 +399,10 @@ def main() -> None:
     print(
         f"    4% Ann. Discount Net Return / Sharpe / MaxDD : "
         f"{h4['annual_return']:+.2%} / {h4['sharpe']:.2f} / {h4['max_drawdown']:.2%} "
-        f"(ResBeta = {h4['residual_beta_vs_index']:+.4f})"
+        f"(Residual Beta = {h4['residual_beta_vs_index']:+.4f})"
     )
     print(
-        f"    Breakeven Discount (BE_0 / Sharpe=1.0)       : "
+        f"    Breakeven Discount (Zero-Ret BE_0 / Sh=1.0)  : "
         f"{be['discount_for_ann_return_0pct']:+.2%} / {be['discount_for_sharpe_1p0']:+.2%}"
     )
 
