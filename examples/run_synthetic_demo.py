@@ -1,13 +1,13 @@
 """Self-contained synthetic-data end-to-end showcase demo (zero external data required).
 
-Demonstrates all six core infrastructure modules on a synthetic 320-session,
+Demonstrates all six core quantitative research modules on a synthetic 320-session,
 120-stock A-share-style SH/SZ universe in under 2 seconds:
-1. Strict PIT financial disclosure alignment (zero lookahead) & PIT Benchmark TR reconstruction.
-2. Layer 2 signal screening: RankIC / NW-t, IC decay, autocorrelation half-life,
+1. Strict PIT financial disclosure alignment (zero lookahead) & PIT Benchmark TR construction.
+2. Signal screening: RankIC / NW-t, IC decay, autocorrelation half-life,
    quantile monotonicity & Purged Walk-Forward splits.
-3. Strictly causal 8-dim Lite-Barra style matrix & exact O(T^2 N) Ledoit-Wolf shrinkage.
+3. Strictly causal 8-factor PIT style matrix & exact O(T^2 N) Ledoit-Wolf shrinkage.
 4. Weekly Naive Top-10% EW vs. Benchmark-Anchored Convex QP index enhancement.
-5. Dual-benchmark market-neutral futures hedge accounting (h=0.95, m=0.15, K=1.1425).
+5. Index-futures market-neutral hedge accounting (h=0.95, m=0.15, K=1.1425).
 6. Newey-West VIF + PSR/DSR/N* + BH-FDR multiple-testing statistical audit.
 
 Run:
@@ -453,7 +453,7 @@ def main() -> None:
         dates,
         max_dev_date="2024-12-31",
     )
-    print("\n[1] Layer 1 — PIT Hygiene & Benchmark TR Reconstruction")
+    print("\n[1] PIT Data Alignment & Benchmark TR Construction")
     print(f"    PIT Financial max_lookahead_days : {pit_roe.pit_max_lookahead_days} (strictly 0)")
     print(f"    PIT Benchmark max_lookahead_days : {bench.audit['pit_max_lookahead_days']} (strictly 0)")
     print(f"    TR vs Price Index daily corr     : {bench.audit['pearson_corr_tr_vs_price']:.6f}")
@@ -474,7 +474,7 @@ def main() -> None:
         dates, train_sessions=160, val_sessions=40, purge_gap_sessions=5, embargo_sessions=5
     )
     blend_ir_demo = theoretical_blend_ir(1.79, 1.80, corr=0.10)
-    print("\n[2] Layer 2 — Signal Screening & Purged Walk-Forward Diagnostics")
+    print("\n[2] Signal Screening & Purged Walk-Forward Diagnostics")
     print(
         f"    5-Day RankIC / NW-t / Positive%  : "
         f"{ic5.mean_ic:+.4f} / {ic5.nw_t_stat:+.2f} / {ic5.positive_ratio:.1%}"
@@ -494,7 +494,7 @@ def main() -> None:
         post_adj_close, amount, circ_mv, pb, dv_ratio, pool_mask
     )
     style_names = list(LITE_BARRA_STYLES)
-    print(f"\n[3] Layer 3a — 8-Dim Lite-Barra Risk Model Built: {', '.join(style_names)}")
+    print(f"\n[3] 8-Factor PIT Risk Model Built: {', '.join(style_names)}")
 
     # 4. Backtest Window after 125-day warmup (for 120d Beta/Mom/LW covariance)
     warmup = 125
@@ -614,7 +614,7 @@ def main() -> None:
     m_qp = compute_return_metrics(ex_qp, idx_ret=tr_eval)
     m_naive = compute_return_metrics(ex_naive, idx_ret=tr_eval)
 
-    print("\n[4] Layer 3b — Index Enhancement Comparison (Weekly Rebalance, 1x Cost vs. PIT TR)")
+    print("\n[4] Index Enhancement Comparison (Weekly Rebalance, 1x Cost vs. PIT TR)")
     print(
         f"    QP Exact Optimal Rate (Tier-0)   : {tier0_count}/{total_rebal} "
         f"({100.0 * tier0_count / max(total_rebal, 1):.1f}%), max |style| = {max_style_observed:.3f} sigma"
@@ -634,7 +634,7 @@ def main() -> None:
         f"{np.mean(qp_turns):>14.2%}"
     )
 
-    # 5. Dual-Benchmark Market-Neutral Futures Hedge (h=0.95, m=0.15, K=1.1425)
+    # 5. Index-Futures Market-Neutral Hedge (h=0.95, m=0.15, K=1.1425)
     hedge = evaluate_futures_hedge_grid(
         eval_dates,
         qp_daily_ret,
@@ -644,7 +644,7 @@ def main() -> None:
     )
     be = hedge["breakeven_discounts"]
     h4 = hedge["by_discount"]["4pct"]
-    print("\n[5] Layer 4a — Dual-Benchmark Market-Neutral Futures Hedge (h=0.95, m=0.15, K=1.1425)")
+    print("\n[5] Index-Futures Market-Neutral Hedge (h=0.95, m=0.15, K=1.1425)")
     print(
         f"    4% Ann. Discount Net Return / Sharpe / MaxDD : "
         f"{h4['annual_return']:+.2%} / {h4['sharpe']:.2f} / {h4['max_drawdown']:.2%} "
@@ -659,7 +659,7 @@ def main() -> None:
     audit_naive = audit_return_stream(ex_naive, trial_grid=(16, 60, 250))
     audit_qp = audit_return_stream(ex_qp, trial_grid=(16, 60, 250))
     bh_q = benjamini_hochberg_qvalues([audit_naive.p_one_sided_nw, audit_qp.p_one_sided_nw])
-    print("\n[6] Layer 4b — Newey-West VIF & Deflated Sharpe Ratio (DSR) Audit")
+    print("\n[6] Newey-West VIF & Deflated Sharpe Ratio (DSR) Audit")
     print(
         f"    Naive Top-10% : IR={audit_naive.sr_ann:.2f}, NW-VIF={audit_naive.nw_vif:.3f}, "
         f"DSR(N=60)={audit_naive.dsr_by_n[60]['dsr_nw']:.4f}, BH-q={bh_q[0]:.4g}"
