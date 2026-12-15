@@ -58,7 +58,7 @@ Following a strict **Burn-and-Advance** OOS protocol (freeze once, evaluate once
   3. *Cash drag*: holding a 5% cash reserve cost `75–91 bps/yr` mechanically during the strong OOS rally (CSI 1000 TR `+30.4%` and CSI 500 TR `+35.4%` cumulative; evaluated against `95% TR`, IR rises to `1.45` for Linear and `0.75` for Blended).
 - **Next-version hypotheses** (to be tested strictly on fresh unseen data from Oct 2026 onward): annual walk-forward LightGBM retraining, faster/adaptive signal smoothing, and real IM/IC futures roll-curve modeling.
 
-> **Glossary**: `TR` = Total Return benchmark (dividends reinvested); `IR` = Information Ratio; `TE` = Annualized Tracking Error; `Excess MDD` = Excess Maximum Drawdown (labeled `ExMDD` in chart); `ResBeta` = OLS Residual Beta vs. index; `IM` / `IC` = CSI 1000 / CSI 500 index futures; `BE_0` = Annualized futures discount where net hedged return equals `0%`; `DSR` = Deflated Sharpe Ratio (Bailey & López de Prado, 2014); `N*` = Maximum independent trials sustainable at `DSR = 0.95`.
+> **Glossary**: `TR` = Total Return benchmark (dividends reinvested); `IR` = Information Ratio; `TE` = Annualized Tracking Error; `Excess MDD` = Excess Maximum Drawdown; `ResBeta` = OLS Residual Beta vs. index; `IM` / `IC` = CSI 1000 / CSI 500 index futures; `BE_0` = Annualized futures discount where net hedged return equals `0%`; `DSR` = Deflated Sharpe Ratio (Bailey & López de Prado, 2014); `N*` = Maximum independent trials sustainable at `DSR = 0.95`.
 
 ---
 

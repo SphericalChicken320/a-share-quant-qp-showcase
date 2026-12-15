@@ -620,17 +620,17 @@ def main() -> None:
         f"({100.0 * tier0_count / max(total_rebal, 1):.1f}%), max |style| = {max_style_observed:.3f} sigma"
     )
     print(
-        f"    {'Portfolio':<18} {'Ann Excess':>11} {'IR':>7} {'TE':>8} {'ExMDD':>8} "
+        f"    {'Portfolio':<18} {'Ann Excess':>11} {'IR':>7} {'TE':>8} {'Excess MDD':>11} "
         f"{'Avg 1-Way Turn':>15}"
     )
     print(
         f"    {'Naive Top-10% EW':<18} {m_naive['annual_return']:>+10.2%} {m_naive['sharpe']:>7.2f} "
-        f"{m_naive['annual_volatility']:>7.2%} {m_naive['max_drawdown']:>7.2%} "
+        f"{m_naive['annual_volatility']:>7.2%} {m_naive['max_drawdown']:>10.2%} "
         f"{np.mean(naive_turns):>14.2%}"
     )
     print(
         f"    {'Benchmark QP':<18} {m_qp['annual_return']:>+10.2%} {m_qp['sharpe']:>7.2f} "
-        f"{m_qp['annual_volatility']:>7.2%} {m_qp['max_drawdown']:>7.2%} "
+        f"{m_qp['annual_volatility']:>7.2%} {m_qp['max_drawdown']:>10.2%} "
         f"{np.mean(qp_turns):>14.2%}"
     )
 
