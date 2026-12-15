@@ -1,12 +1,19 @@
 # A 股量化组合构建、风险模型与统计审计基础设施（脱敏展示仓）
 
+[![CI](https://github.com/SphericalChicken320/a-share-quant-qp-showcase/actions/workflows/ci.yml/badge.svg)](https://github.com/SphericalChicken320/a-share-quant-qp-showcase/actions/workflows/ci.yml)
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)
+![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)
+
 [English](README.md) | [简体中文](README_CN.md)
 
-本仓库是从完整生命周期的 A 股日频量化研究平台中抽离出的**脱敏、自包含 Python 工程展示仓**，聚焦于买方量化研究中最核心的五块基础设施：严格 Point-in-Time（PIT）防前视数据治理、风险与风格建模、基准锚定凸二次规划（Convex QP）组合优化、双基准股指期货市场中性对冲，以及多重检验防过拟合审计。
+本仓库是从完整生命周期的 A 股日频量化研究平台中抽离出的**脱敏、自包含 Python 工程展示仓**，完整覆盖买方量化研究四层闭环中的核心基础设施：严格 Point-in-Time（PIT）防前视数据治理、信号体检与 Purged 滚动验证、8 维风格与低秩协方差风险建模、基准锚定凸二次规划（Convex QP）组合优化、双基准股指期货市场中性对冲，以及多重检验防过拟合审计。
 
 > **开源内容与私有知识产权边界**
-> - **本仓库包含**：生产级基础设施原语（`pit_guard`、`risk_model`、`qp_optimizer`、`futures_hedge`、`stats_audit`）、零外部数据且 2 秒内可跑通的端到端合成市场演示（`examples/run_synthetic_demo.py`），以及完整 `pytest` 单元测试套件。
+> - **本仓库包含**：覆盖四层架构全部环节的生产级基础设施原语（`pit_guard`、`signal_eval`、`risk_model`、`qp_optimizer`、`futures_hedge`、`stats_audit`）、零外部数据且 2 秒内可跑通的端到端合成市场演示（`examples/run_synthetic_demo.py`），以及配套 GitHub Actions CI 的完整 `pytest` 单元测试套件。
 > - **有意保留（私有）**：私有 Alpha 因子公式与各袖权重、92 维机器学习特征工程配置与训练好的 LightGBM 模型文件、第三方数据接口密钥（Token）及原始行情数据库。
+
+![合成市场端到端演示：Naive Top-10% 等权 vs 基准锚定凸 QP](docs/figures/synthetic_qp_showcase.png)
+*图：由 `examples/run_synthetic_demo.py` 直接在零外部数据的沪深合成市场上生成的三联对比图。左：对标 PIT 全收益基准的累计超额曲线；中：8 维 Lite-Barra 主动风格暴露被严格锁在 `±0.25σ / ±0.35σ` 盒内（对比朴素前 10% 等权高达 `2.0σ` 的漂移）；右：`0%–10%` 年化贴水下的股指期货对冲压力测试曲线与精确盈亏平衡点 `BE_0`。*
 
 ---
 
@@ -15,7 +22,7 @@
 ```mermaid
 flowchart TD
     L1["Layer 1: PIT 数据治理与全收益基准重建\n(ann_date <= trade_date, 纯沪深 .SH/.SZ, 零非 PIT 行业表,\n成分股逐日漂移重建含分红全收益 TR 基准)"]
-    L2["Layer 2: 双轨 Alpha 信号层（私有 IP 占位）\n(双袖线性多因子 + Purged 滚动 LightGBM\n-> 50/50 统一账户融合)"]
+    L2["Layer 2: 信号体检与 Purged 滚动验证\n(RankIC / NW-t, 多期 IC 衰减与自相关半衰期, 分组单调性,\nPurged + Embargo 滚动切分；私有 Alpha 配方保留未公开)"]
     L3["Layer 3: 基准锚定零调参凸 QP 组合优化\n(精确 O(T^2 N) 120 日 Ledoit-Wolf + 8 维 Lite-Barra 风格盒约束\n+ 因果涨跌停/停牌锁仓 + 确定性 5 级松弛阶梯)"]
     L4["Layer 4: 双基准股指期货对冲与统计审计\n(多头对标 TR vs 期货空头对标价格指数 IM/IC, 保证金稀释 K = 1.1425,\nN = 2,013 次试错 NW-VIF DSR / BH-FDR 与一次性盲测 OOS)"]
 
@@ -31,18 +38,21 @@ flowchart TD
    - 严格按 `ann_date <= trade_date` 对齐不规则披露的财务报表（正确处理财报重述而不引入向后泄露），并自动审计 `pit_max_lookahead_days == 0`。
    - 基于历史成分股权重快照（`snapshot_date < trade_date`）与个股后复权收益率，逐日权重漂移重建含分红全收益基准（`TR`），并与官方现货价格指数做日收益率相关性交叉校验（实证相关性 `0.9996+`）。
    - 强制执行纯沪深（`.SH/.SZ`）股票池清洗（剔除 `.BJ`），内置 Burn-and-Advance 样本外日期隔离守卫。
-2. **8 维 Lite-Barra 风格模型与精确 $O(T^2 N)$ Ledoit-Wolf 收缩（`risk_model.py`）**：
+2. **信号体检、衰减分析与 Purged 滚动验证（`signal_eval.py`）**：
+   - 计算逐日截面 Spearman `RankIC`、针对重叠多日收益窗口的 Newey-West 自相关校正 $t$ 统计量、多持有期 IC 衰减、信号排名自相关半衰期，以及分位数组单调性诊断（区分适合线性打分的单调因子与适合树模型/硬剔除的非单调尾部勾头特征）。
+   - 提供严格因果的 **Purged + Embargo Walk-Forward** 训练/验证切分器（强制 `train_end + purge_gap < val_start` 杜绝标签窗口泄露），以及双轨低相关融合的解析 IR 增益校验。
+3. **8 维 Lite-Barra 风格模型与精确 $O(T^2 N)$ Ledoit-Wolf 收缩（`risk_model.py`）**：
    - 构造 8 个严格因果、横截面 `MAD-3σ` 去极值并 Z-score 标准化的风格暴露（大市值 `Size_Large`、流动性 `Liq_High`、BP 价值 `Value_BP`、股息率 `DivYield`、120 日动量 `Mom120`、20 日反转 `Rev20`、60 日波动 `Vol60`、120 日 Beta `Beta120`），**完全不依赖非 PIT 行业分类表**。
    - 利用 $T \times T$ Gram 矩阵 $G = R R^\top$ 在 $O(T^2 N)$ 复杂度下精确计算 Ledoit-Wolf (2004) 收缩协方差（低秩因子 + 对角阵），与稠密 $N \times N$ 矩阵数值误差 `< 1e-10`，在 $N = 1,000+$ 成分股规模下显著加速 QP 求解。
-3. **基准锚定零调参凸 QP 优化器（`qp_optimizer.py`）**：
+4. **基准锚定零调参凸 QP 优化器（`qp_optimizer.py`）**：
    - 求解事前预注册的零网格搜索目标函数：
      $$\max_{w}\; \alpha_{\text{ann}}^\top w - \frac{\gamma}{2} \cdot 252 \cdot (w - w_b)^\top \hat{\Sigma}_{\text{LW}} (w - w_b) - \lambda_{\text{turn}} \|w - w_{\text{prev}}\|_1$$
    - 硬约束覆盖 `95%` 股票总仓位、个股主动偏离与绝对权重上限、8 维风格盒约束（核心风格 `±0.25σ` / 次级风格 `±0.35σ`）、成分股持仓下限（`100%` 或 `≥80%`）、严格因果的涨跌停与停牌锁仓，并内置确定性 5 级可行性松弛阶梯（主求解器 `CLARABEL`，兜底 `OSQP`）。
-4. **双基准股指期货市场中性对冲（`futures_hedge.py`）**：
+5. **双基准股指期货市场中性对冲（`futures_hedge.py`）**：
    - 严格区分多头超额评估（对标含分红全收益指数 `TR`）与股指期货空头结算（对标价格指数，避免与期货贴水中已计提的预期分红重复扣减），支持中证 1000（`IM`）与中证 500（`IC`）股指期货：
      $$r_{\text{neutral}}(t) = \frac{r_{\text{long}}(t) - h \cdot r_{\text{idx,price}}(t) - h \cdot d_{\text{ann}} / 252}{1 + m \cdot h}$$
    - 显式计入期货保证金资金稀释系数 $K = 1 + 0.15 \times 0.95 = 1.1425$，提供 `0%/4%/6%/8%` 年化贴水压力测试网格，并用二分法精确反解复利零收益盈亏平衡贴水（`BE_0`）与 `Sharpe = 1.0` 贴水阈值。
-5. **多重检验防过拟合统计审计（`stats_audit.py`）**：
+6. **多重检验防过拟合统计审计（`stats_audit.py`）**：
    - 完整实现 Newey-West lag-5 Bartlett 方差膨胀因子（`NW-VIF`）与有效样本量 $T_{\text{eff}} = T / \text{VIF}$、Lo/Mertens 高阶矩夏普标准误、概率夏普比率（`PSR`）、Bailey & López de Prado (2014) 缩水夏普比率（`DSR`）、`DSR = 0.95` 下的最大可承受试错次数 $N^*$，以及 Benjamini-Hochberg FDR $q$ 值（`BH-q`）与 Bonferroni 校正。
 
 ---
@@ -92,17 +102,20 @@ flowchart TD
 
 ```text
 a-share-quant-qp-showcase/
-├── README.md                 # 英文主文档
-├── README_CN.md              # 简体中文完整说明文档（本文件）
+├── .github/workflows/ci.yml              # GitHub Actions 自动运行 pytest 与合成 Demo
+├── README.md                             # 英文主文档
+├── README_CN.md                          # 简体中文完整说明文档（本文件）
+├── docs/figures/synthetic_qp_showcase.png# 三联合成演示图
 ├── src/quant_qp_showcase/
-│   ├── pit_guard.py          # 严格 PIT ann_date<=trade_date 对齐与 TR 基准重建
-│   ├── risk_model.py         # 8 维 Lite-Barra 风格构建与精确 O(T^2 N) Ledoit-Wolf 收缩
-│   ├── qp_optimizer.py       # 基准锚定零调参凸 QP 与确定性 5 级松弛阶梯
-│   ├── futures_hedge.py      # 双基准股指期货市场中性对冲与盈亏平衡贴水求解器
-│   └── stats_audit.py        # Newey-West VIF、PSR/DSR、N* 容错容量、BH-FDR 与 Bonferroni
+│   ├── pit_guard.py                      # Layer 1：严格 PIT 对齐与 TR 基准重建
+│   ├── signal_eval.py                    # Layer 2：RankIC/NW-t、IC 衰减、单调性与 Purged 滚动切分
+│   ├── risk_model.py                     # Layer 3a：8 维 Lite-Barra 与精确 O(T^2 N) Ledoit-Wolf 收缩
+│   ├── qp_optimizer.py                   # Layer 3b：基准锚定零调参凸 QP 与 5 级松弛阶梯
+│   ├── futures_hedge.py                  # Layer 4a：双基准期货对冲与 BE_0 求解器
+│   └── stats_audit.py                    # Layer 4b：Newey-West VIF、PSR/DSR、N*、BH-FDR 与 Bonferroni
 ├── examples/
-│   └── run_synthetic_demo.py # 零外部数据、2 秒跑通的沪深合成市场端到端演示
-├── tests/                    # 覆盖全部 5 大模块的 pytest 单测（含 O(T^2 N) vs 稠密 LW 等价性验证）
+│   └── run_synthetic_demo.py             # 零外部数据端到端演示（<2s，支持 --save-plot）
+├── tests/                                # 覆盖全部 6 大模块的 pytest 单测（共 22 项）
 ├── pyproject.toml
 └── LICENSE
 ```
@@ -120,6 +133,9 @@ pytest -v
 
 # 3. 运行零外部数据的端到端合成市场演示（耗时 < 2s）
 python examples/run_synthetic_demo.py
+
+# 4.（可选）重新生成三联展示图（需安装 matplotlib：pip install -e ".[plot]"）
+python examples/run_synthetic_demo.py --save-plot docs/figures/synthetic_qp_showcase.png
 ```
 
 ---
