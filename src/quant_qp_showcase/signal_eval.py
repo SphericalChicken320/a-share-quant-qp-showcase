@@ -1,21 +1,21 @@
-"""Layer 2 Generic Signal Evaluation, Decay, Monotonicity & Purged Walk-Forward Primitives.
+"""Signal Evaluation, IC Decay, Monotonicity & Purged Walk-Forward Validation.
 
-Provides vendor-neutral, formula-free research infrastructure for screening and
-routing alpha signals before portfolio construction:
+Provides vendor-neutral, formula-free research utilities for screening and
+evaluating alpha signals before portfolio construction:
 1. **Cross-Sectional RankIC & Newey-West t-stat**: Evaluates predictive rank
    correlation over arbitrary holding horizons with Bartlett-kernel autocorrelation
    adjustment for overlapping multi-day labels.
 2. **Multi-Horizon IC Decay & Autocorrelation Half-Life**: Measures signal alpha
    persistence and turnover profile to match signals to appropriate rebalance
-   cadences (fast vs. slow sleeves).
+   cadences (fast vs. slow signals).
 3. **Quantile Monotonicity Diagnostics**: Quantifies cross-sectional monotonicity
-   and Top-Bottom spread to distinguish clean linear factors from non-monotonic /
-   tail-hook features better suited for tree models or hard exclusions.
+   and Top-Bottom spread to distinguish monotonic linear factors from non-monotonic /
+   tail-reversal features better suited for tree models or hard exclusions.
 4. **Purged + Embargo Walk-Forward Split Generator**: Strictly causal rolling or
    expanding train/validation splits enforcing a mandatory purge gap of at least
    the forward label horizon so training targets never peek into validation dates.
-5. **Dual-Track Analytical IR Blending**: Closed-form active Information Ratio
-   diversification formula for combining two low-correlation alpha tracks.
+5. **Two-Signal Analytical IR Blending**: Closed-form active Information Ratio
+   diversification formula for combining two low-correlation alpha signals.
 """
 from __future__ import annotations
 

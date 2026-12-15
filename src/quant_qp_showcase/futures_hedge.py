@@ -1,6 +1,6 @@
-"""Dual-Benchmark Market-Neutral Index Futures Hedging & Discount Stress Evaluator.
+"""Market-Neutral Index-Futures Hedging & Discount Stress Evaluator.
 
-Accounting convention (dual-benchmark separation):
+Accounting convention:
 - Long active alpha is benchmarked against dividend-inclusive Total Return (TR).
 - Short index-futures hedge (IM / IC) settles against the spot Price Index, because
   index futures basis/discount already embeds expected dividend drag:

@@ -1,7 +1,7 @@
-"""Strictly causal 8-dim Lite-Barra style risk model & exact O(T^2 N) Ledoit-Wolf shrinkage.
+"""Strictly causal 8 Barra-style PIT exposures & exact O(T^2 N) Ledoit-Wolf shrinkage.
 
 Two core components:
-1. **8-Dimensional Lite-Barra Style Exposures** (``build_lite_barra_style_panels``):
+1. **8 Barra-Style PIT Exposures** (``build_lite_barra_style_panels``):
    - ``Size_Large``: ``ln(circ_mv)``
    - ``Liq_High``: ``ln(1 + MA20(amount))``
    - ``Value_BP``: ``1 / PB``
@@ -11,15 +11,15 @@ Two core components:
    - ``Vol60``: 60-session rolling daily return std (``ddof=1``)
    - ``Beta120``: 120-session rolling OLS beta vs market return
    Every style is cross-sectionally MAD-3sigma winsorized and Z-scored strictly
-   inside the active candidate pool on every session. Non-PIT industry labels
-   without announcement timestamps are intentionally excluded.
+   inside the active candidate pool on every session. Static (non-PIT) industry
+   labels without announcement timestamps are intentionally excluded.
 
-2. **Exact Low-Rank + Diagonal Ledoit-Wolf (2004) Shrinkage Covariance**
+2. **Exact O(T^2 N) Ledoit-Wolf (2004) Shrinkage Covariance**
    (``compute_ledoit_wolf_low_rank``, ``evaluate_lw_active_var_ann``):
    Computes optimal shrinkage intensity ``delta`` and target variance ``mu = tr(S)/N``
    via the ``T x T`` Gram matrix ``G = R R^T`` in :math:`O(T^2 N)` time without
-   materializing any ``N x N`` covariance matrix, matching the dense Ledoit-Wolf
-   matrix to ``< 1e-10`` while enabling fast convex QP solves for ``N = 1,000+``.
+   materializing any ``N x N`` covariance matrix, matching the dense full-rank
+   Ledoit-Wolf matrix to ``< 1e-10`` while enabling fast convex QP solves for ``N = 1,000+``.
 """
 from __future__ import annotations
 

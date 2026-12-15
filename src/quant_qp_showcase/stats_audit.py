@@ -1,4 +1,4 @@
-"""Multiple-Testing & Autocorrelation-Adjusted Statistical Audit Primitives.
+"""Multiple-Testing & Autocorrelation-Adjusted Statistical Audit Module.
 
 Implements buy-side anti-overfitting statistical diagnostics:
 1. **Newey-West Lag-L Bartlett Variance Inflation Factor (VIF)**:

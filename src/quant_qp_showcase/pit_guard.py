@@ -8,9 +8,10 @@ Guarantees:
    beyond the frozen development cutoff unless an explicit authorization token is provided.
 3. Pure SH/SZ universe hygiene: excludes non-SH/SZ venues (e.g., ``.BJ``).
 4. Strictly causal PIT benchmark daily drifted weights and dividend-inclusive
-   Total Return (TR) reconstruction from post-adjusted close prices and periodic
-   constituent weight snapshots (strictly ``snapshot_date < trade_date``), paired
-   with spot price-index correlation diagnostics.
+   Total Return (TR) construction from total-return (split- and dividend-adjusted)
+   close prices and periodic constituent weight snapshots (strictly
+   ``snapshot_date < trade_date``), paired with spot price-index correlation
+   diagnostics.
 """
 from __future__ import annotations
 

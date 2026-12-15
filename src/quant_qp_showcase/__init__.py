@@ -1,26 +1,26 @@
-"""Desensitized A-Share Quantitative Portfolio Construction & Audit Showcase.
+"""A-Share Quantitative Portfolio Construction & Statistical Audit Showcase.
 
-Core production-grade infrastructure primitives extracted from a full-lifecycle
-A-share index-enhancement & market-neutral research platform:
+Core quantitative research modules extracted from an A-share index-enhancement
+and market-neutral equity research study:
 
-1. ``pit_guard``: Strict point-in-time (PIT) announcement-date alignment,
-   holdout isolation guards, pure SH/SZ symbol hygiene, and PIT drifted
-   benchmark Total Return (TR) reconstruction.
-2. ``signal_eval``: Layer 2 signal research primitives — cross-sectional RankIC
+1. ``pit_guard``: Strict point-in-time (PIT) filing-date alignment,
+   OOS isolation guards, pure SH/SZ symbol hygiene, and PIT drifted
+   benchmark Total Return (TR) construction.
+2. ``signal_eval``: Signal screening and validation — cross-sectional RankIC
    with Newey-West t-stat, multi-horizon IC decay & autocorrelation half-life,
    quantile monotonicity diagnostics, Purged + Embargo walk-forward splits, and
-   analytical dual-track IR blending.
-3. ``risk_model``: Strictly causal 8-dimensional Lite-Barra style panel builder
-   (MAD-3sigma winsorization + Z-score) and exact O(T^2 N) low-rank + diagonal
-   Ledoit-Wolf (2004) shrinkage covariance.
-4. ``qp_optimizer``: Benchmark-anchored zero-tuning convex QP optimizer with
-   8-dim style box constraints, causal limit/suspension locks, and a
-   deterministic 5-tier feasibility relaxation ladder (CLARABEL / OSQP).
-5. ``futures_hedge``: Dual-benchmark market-neutral index-futures hedge
-   accounting with margin dilution K = 1 + h*m, discount stress grids,
-   residual OLS Beta, and exact breakeven discount solvers.
+   analytical two-signal IR blending.
+3. ``risk_model``: Strictly causal 8 Barra-style PIT exposures
+   (MAD-3sigma winsorization + Z-score) and exact O(T^2 N) Ledoit-Wolf (2004)
+   shrinkage covariance via the T x T Gram matrix.
+4. ``qp_optimizer``: Benchmark-anchored fixed-parameter convex QP optimizer
+   with 8 Barra-style active exposure constraints, causal limit/suspension
+   locks, and deterministic 5-tier feasibility fallback (CLARABEL / OSQP).
+5. ``futures_hedge``: Market-neutral index-futures hedge accounting with
+   margin dilution K = 1 + h*m, discount stress grids, residual OLS Beta, and
+   exact breakeven discount solvers.
 6. ``stats_audit``: Newey-West lag-L VIF autocorrelation-adjusted Sharpe/IR,
-   Probabilistic & Deflated Sharpe Ratios (PSR/DSR), breakeven trial capacity
+   Probabilistic & Deflated Sharpe Ratios (PSR/DSR), max independent trials
    N*, Benjamini-Hochberg FDR, and Bonferroni corrections.
 """
 from __future__ import annotations

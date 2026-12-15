@@ -1,6 +1,6 @@
-"""Benchmark-Anchored Zero-Tuning Convex QP Portfolio Optimizer.
+"""Benchmark-Anchored Fixed-Parameter Convex QP Portfolio Optimizer.
 
-Solves the pre-registered active index-enhancement problem at each rebalance date:
+Solves the fixed-parameter active index-enhancement problem at each rebalance date:
 
 .. code-block:: text
 
@@ -15,13 +15,13 @@ subject to:
   - Unbuyable (limit-up / suspended / ineligible): ``w_i <= min(ub_i, w_prev_i)``
   - Unsellable (limit-down / suspended held position): ``w_i >= w_prev_i``
 - Constituent weight floor (``1.0`` for 100% in-index or ``0.80`` for >=80% in-index).
-- 8-dimensional strictly PIT Lite-Barra style box constraints:
+- 8 strictly PIT Barra-style active exposure constraints:
   ``|X (w - w_b)| <= target_w * style_bands`` (core styles ``+-0.25 sigma``,
   secondary styles ``+-0.35 sigma``).
 
-Uses exact :math:`O(T^2 N)` auxiliary-variable low-rank decomposition
+Uses exact :math:`O(T^2 N)` auxiliary-variable reformulation
 ``y = R_centered (w - w_b)`` inside CVXPY with ``CLARABEL`` (QDLDL) primary and
-``OSQP`` fallback, backed by a deterministic 5-tier feasibility relaxation ladder.
+``OSQP`` fallback, backed by a deterministic 5-tier feasibility fallback ladder.
 """
 from __future__ import annotations
 
