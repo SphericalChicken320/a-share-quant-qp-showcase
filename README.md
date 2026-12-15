@@ -1,0 +1,123 @@
+# A-Share Quant Portfolio Construction, Risk & Audit Infrastructure Showcase
+
+A desensitized, self-contained Python showcase of the core portfolio construction, point-in-time (PIT) data hygiene, risk modeling, convex quadratic programming (QP), market-neutral futures hedging, and multiple-testing audit infrastructure extracted from a full-lifecycle A-share daily-frequency quantitative research platform.
+
+> **Open-Source vs. Proprietary Boundary**
+> - **Included in this repository**: Production-grade infrastructure primitives (`pit_guard`, `risk_model`, `qp_optimizer`, `futures_hedge`, `stats_audit`), a self-contained synthetic-data end-to-end demo (<10s, zero external data), and a full `pytest` verification suite.
+> - **Intentionally withheld (private)**: Proprietary alpha factor formulas & sleeve weights, 92-feature ML specification & trained LightGBM binaries, vendor API keys, and raw market databases.
+
+---
+
+## 1. End-to-End System Architecture
+
+```mermaid
+flowchart TD
+    L1["Layer 1: PIT Data Hygiene & Benchmark TR\n(ann_date <= trade_date, pure SH/SZ, zero non-PIT industry,\nconstituent-drifted TR reconstruction)"]
+    L2["Layer 2: Dual-Track Alpha Signals (Withheld IP)\n(Dual-Sleeve Linear + Purged Walk-Forward LightGBM\n-> 50/50 Unified-Account Fusion)"]
+    L3["Layer 3: Benchmark-Anchored Zero-Tuning Convex QP\n(Exact O(T^2 N) 120d Ledoit-Wolf + 8-Dim Lite-Barra Style Boxes\n+ Causal Limit/Suspension Locks + 5-Tier Relaxation Ladder)"]
+    L4["Layer 4: Dual-Benchmark Futures Hedge & Statistical Audit\n(TR Active vs Price-Index Short IM/IC, Margin K = 1.1425,\nNW-VIF DSR / BH-FDR over N = 2,013 Trials, One-Shot OOS)"]
+
+    L1 --> L2
+    L1 --> L3
+    L2 --> L3
+    L3 --> L4
+```
+
+### Core Engineering Highlights
+
+1. **Zero-Lookahead PIT & Total Return Benchmark (`pit_guard.py`)**:
+   - Aligns irregular financial disclosures strictly via `ann_date <= trade_date` (handling restatements without backward leakage) and audits `pit_max_lookahead_days == 0`.
+   - Reconstructs dividend-inclusive Total Return (TR) benchmarks from periodic constituent snapshots (`snapshot_date < trade_date`) and post-adjusted closes, cross-checked against official spot price indices (empirical daily correlation `0.9996+`).
+   - Enforces pure SH/SZ symbol hygiene (excluding `.BJ`) and a Burn-and-Advance holdout boundary guard.
+2. **8-Dim Lite-Barra Style Model & Exact $O(T^2 N)$ Ledoit-Wolf Shrinkage (`risk_model.py`)**:
+   - Constructs 8 strictly causal, cross-sectionally `MAD-3σ` winsorized and Z-scored styles (`Size_Large`, `Liq_High`, `Value_BP`, `DivYield`, `Mom120`, `Rev20`, `Vol60`, `Beta120`) without relying on non-PIT industry classification tables.
+   - Computes exact Ledoit-Wolf (2004) shrinkage via the $T \times T$ Gram matrix $G = R R^\top$ in $O(T^2 N)$ time—matching dense $N \times N$ covariance to `< 1e-10` while keeping QP solves fast for $N = 1,000+$ constituents.
+3. **Benchmark-Anchored Zero-Tuning Convex QP (`qp_optimizer.py`)**:
+   - Solves the pre-registered objective (zero grid search on risk/turnover weights):
+     $$\max_{w}\; \alpha_{\text{ann}}^\top w - \frac{\gamma}{2} \cdot 252 \cdot (w - w_b)^\top \hat{\Sigma}_{\text{LW}} (w - w_b) - \lambda_{\text{turn}} \|w - w_{\text{prev}}\|_1$$
+   - Enforces `95%` equity budget, single-stock active/absolute caps, `±0.25σ` core / `±0.35σ` secondary 8-dim style boxes, constituent floors (`100%` or `≥80%`), strictly causal limit-up/down & suspension locks, and a deterministic 5-tier feasibility relaxation ladder (`CLARABEL` primary, `OSQP` fallback).
+4. **Dual-Benchmark Market-Neutral Futures Hedge (`futures_hedge.py`)**:
+   - Separates long active evaluation (vs. TR) from short index-futures settlement (vs. Price Index, avoiding double-counting dividends embedded in futures basis):
+     $$r_{\text{neutral}}(t) = \frac{r_{\text{long}}(t) - h \cdot r_{\text{idx,price}}(t) - h \cdot d_{\text{ann}} / 252}{1 + m \cdot h}$$
+   - Incorporates futures margin capital dilution ($K = 1 + 0.15 \times 0.95 = 1.1425$), stress-tests `0%/4%/6%/8%` annualized discounts, and solves exact breakeven discounts for `AnnRet = 0%` (`BE_0`) and `Sharpe = 1.0`.
+5. **Anti-Overfitting Statistical Audit (`stats_audit.py`)**:
+   - Computes Newey-West lag-5 Bartlett Variance Inflation Factor (VIF) effective sample size ($T_{\text{eff}} = T / \text{VIF}$), Lo/Mertens skewness-kurtosis Sharpe standard error, Probabilistic Sharpe Ratio (PSR), Bailey & López de Prado (2014) Deflated Sharpe Ratio (DSR), exact breakeven trial capacity $N^*$ at `DSR = 0.95`, Benjamini-Hochberg FDR $q$-values, and Bonferroni adjustments.
+
+---
+
+## 2. Empirical Research Summary (Full Private Platform Receipts)
+
+All figures below come from frozen Qlib event-driven backtests (`T+1` open matching, 100-share lot rounding, stamp duty + commission + slippage, zero `.BJ`, zero non-PIT industry inputs).
+
+### 2.1 Development Period (`2019–2024`, `T = 1,455` Sessions) & Pre-Freeze DSR Audit (`N = 2,013` Trials)
+
+| Benchmark & Arm (100% Constituents, vs. TR) | 1x Ann. Excess | 1x IR | 1x TE | 1x ExMDD | 2x Excess / IR | Double-Sided Turn | Pos. Years | IM/IC 4% Hedge (Ann / Sh / MDD / ResBeta) | Pre-Freeze DSR (`N=2,013`) | Breakeven $N^*$ |
+|---|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|
+| CSI 1000 — `Naive_Top10_EW_Unified` | +16.43% | 1.38 | 10.30% | 13.54% | — | 21.1x/yr | 6/6 | — | 0.2881 | 5.6 |
+| CSI 1000 — `QP_Linear` | +9.18% | 1.79 | — | — | — | — | 6/6 | — | 0.7193 | 65.2 |
+| CSI 1000 — `QP_ML` | — | — | — | — | — | — | 6/6 | — | 0.7342 | 75.2 |
+| **CSI 1000 — `QP_Unified (50/50)`** | **+13.57%** | **2.54** | **4.58%** | **5.27%** | **+12.53% / 2.35** | **8.70x/yr** | **6/6** | **+8.56% / 2.21 / 3.96% / -0.019** (`BE_0 = 13.88%`) | **0.9916** (`BH-q = 5.17e-8`) | **41,488** |
+| CSI 500 — `QP_Unified (50/50)` | +7.94% | 1.45 | — | — | — | — | 6/6 | Sensitive to IC discount | 0.4328 (caution) | 11.2 |
+
+- **Long-Horizon Linear Stability (`2015–2024`, 10y)**: CSI 1000 `QP_Linear` achieved `+8.68%` ann. excess, `IR = 1.84`, `10/10` positive calendar years, and residual Beta `+0.001`.
+- **5-Arm / 60-Backtest Ablation (`status = no_promotion`)**:
+  - Removing the low-turnover fundamental defensive sleeve degraded CSI 1000 Linear excess from `+9.18% -> +7.10%` and IM 4% Sharpe from `1.36 -> 0.86`.
+  - Pre-QP 8-dim OLS orthogonalization triggered a double-neutralization trap (higher paper ICIR, worse live net return: Unified excess `+14.24% -> +12.67%` under identical controls), confirming that QP soft/box risk control dominates hard pre-orthogonalization.
+
+### 2.2 One-Shot Authorized Blind OOS Holdout (`2025-01-02 .. 2026-09-30`, `424` Sessions, Zero Post-Hoc Tuning)
+
+Under a strict **Burn-and-Advance** protocol, the V1.0 system was frozen (`SHA-256` manifest + `2024-12` 92/92 feature parity & `Spearman = 0.999998` cold-load gates) before opening `2025–2026.09` once. Across all 6 QP arms × 85 weekly rebalances, the optimizer achieved **`510 / 510` (100.0%) Tier-0 exact optimal solves** (`0` relaxations, `0` fallbacks).
+
+| Benchmark & Arm (`2025.01–2026.09`, 1x vs. TR) | Ann. Excess (TR) | vs. 95% TR (IR) | IR (TR) | TE | ExMDD | 2x Excess / IR | `2025` / `2026YTD` Excess | IM/IC 4% Hedge (Ann / Sh / MDD) | ResBeta |
+|---|---:|---:|---:|---:|---:|---:|---:|---|---:|
+| CSI 1000 — `Naive_Top10_EW_Unified` | +6.95% | +7.69% | 0.23 | 17.70% | 26.33% | +4.40% / 0.12 | +3.39% / +7.28% | +1.78% / 0.19 / 24.61% | -0.404 |
+| **CSI 1000 — `QP_Linear`** | **+7.55%** | **+8.30% (1.45)** | **1.12** | **5.12%** | **4.57%** | **+5.68% / 0.82** | +0.75% / +10.25% | **+4.25% / 1.05 / 4.35%** (`BE_0 = 9.01%`) | **-0.048** |
+| CSI 1000 — `QP_ML` (static 21m fold) | +1.35% | +2.09% (0.33) | 0.13 | 5.31% | 11.60% | +0.40% / -0.02 | +5.19% / -1.87% | -0.26% / -0.04 / 10.12% | -0.041 |
+| **CSI 1000 — `QP_Unified (50/50)`** | **+3.57%** | **+4.31% (0.75)** | **0.49** | **5.11%** | **8.20%** | **+2.14% / 0.26** | **+2.35% / +3.28%** | **+1.35% / 0.35 / 6.92%** | **-0.044** |
+| CSI 500 — `Naive_Top10_EW_Unified` | -7.16% | -6.25% | -0.43 | 18.09% | 32.33% | -9.64% / -0.55 | -14.36% / +0.77% | -9.38% / -0.58 / 31.71% | -0.452 |
+| **CSI 500 — `QP_Unified (50/50)`** | **+2.19%** | **+3.10% (0.44)** | **0.23** | **5.95%** | **11.07%** | **+1.13% / 0.09** | -3.65% / +5.88% | -0.82% / -0.14 / 11.58% | **-0.050** |
+
+**Key OOS & `2026Q2` Stress-Regime Findings (Diagnostic Attribution Only — Zero Retroactive Changes to V1.0)**:
+- **Risk Control Held Under Extreme Stress**: During the `2026Q2` style/momentum squeeze (CSI 1000 cap-weighted `+15.62%` vs. constituent median `-13.14%`; `Vol60 +47.08%`, `Liq20 +44.60%`, `Mom120 +19.36%`), Naive arms suffered `-24.2% .. -30.3%` quarterly excess drawdowns, while convex QP cut CSI 1000 Unified TE by **`-71.1%`** (`17.70% -> 5.11%`), ExMDD by **`-68.9%`** (`26.33% -> 8.20%`), and residual Beta from `-0.404` to **`-0.044`**.
+- **Calendar-Year Track Complementarity**: ML led in Year 1 after training (`2025: +5.19%` vs. Linear `+0.75%`), whereas Linear led in Year 2 (`2026YTD: +10.25%` vs. ML `-1.87%`), keeping Unified positive in both years (`+2.35%` and `+3.28%`).
+- **Actionable V1.1 Engineering Diagnosis** (to be validated strictly on `2026-10-01+`): Raw ML 5-day RankIC remained alive (`+0.0811`, `NW-t = 5.04`), but live ML excess was dragged by (a) static 21-month single-fold staleness vs. 12-month rolling retrains in Dev, (b) slow `EMA10` lag (`autocorr = 0.9978`) with `-0.37σ` `Mom120` boundary exposure during `2026Q2`, and (c) `-75/-91 bp/yr` mechanical 5% cash drag in a `+29%..+32%` bull market.
+
+---
+
+## 3. Repository Structure
+
+```text
+a-share-quant-qp-showcase/
+├── src/quant_qp_showcase/
+│   ├── pit_guard.py          # Strict PIT ann_date<=trade_date alignment & TR benchmark reconstruction
+│   ├── risk_model.py         # 8-dim Lite-Barra style builder & exact O(T^2 N) Ledoit-Wolf shrinkage
+│   ├── qp_optimizer.py       # Benchmark-anchored zero-tuning convex QP + 5-tier relaxation ladder
+│   ├── futures_hedge.py      # Dual-benchmark market-neutral futures hedge & breakeven discount solvers
+│   └── stats_audit.py        # Newey-West VIF, PSR/DSR, breakeven N*, BH-FDR & Bonferroni audits
+├── examples/
+│   └── run_synthetic_demo.py # Self-contained end-to-end demo on synthetic SH/SZ market (<10s)
+├── tests/                    # Comprehensive pytest suite (incl. dense vs O(T^2 N) LW equivalence)
+├── pyproject.toml
+└── LICENSE
+```
+
+---
+
+## 4. Quickstart
+
+```bash
+# 1. Install in editable mode (requires Python >= 3.10)
+pip install -e ".[dev]"
+
+# 2. Run the full unit test suite (including exact O(T^2 N) vs dense Ledoit-Wolf equivalence)
+pytest -v
+
+# 3. Run the self-contained synthetic end-to-end demo (zero external data required)
+python examples/run_synthetic_demo.py
+```
+
+---
+
+## 5. License
+
+MIT License — see [LICENSE](LICENSE).
