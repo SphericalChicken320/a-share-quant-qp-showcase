@@ -89,8 +89,8 @@ def _cross_sectional_rank_corr(x: np.ndarray, y: np.ndarray) -> float:
     """Fast Spearman rank correlation on two 1D finite arrays."""
     rx = pd.Series(x).rank(method="average").to_numpy(dtype=np.float64)
     ry = pd.Series(y).rank(method="average").to_numpy(dtype=np.float64)
-    rx -= rx.mean()
-    ry -= ry.mean()
+    rx = rx - float(np.mean(rx))
+    ry = ry - float(np.mean(ry))
     denom = float(np.sqrt(np.dot(rx, rx) * np.dot(ry, ry)))
     if denom <= 1e-18:
         return float("nan")
