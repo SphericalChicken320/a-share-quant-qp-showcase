@@ -56,9 +56,41 @@ Following a strict **Burn-and-Advance** OOS protocol (freeze once, evaluate once
   1. *Model staleness*: the OOS evaluation ran one static fold for 21 months vs. 12-month rolling retrains in IS;
   2. *Signal smoothing lag*: slow 10-day EMA smoothing (daily autocorrelation `0.9978`) kept `Mom120` pinned against its `-0.35σ` QP bound (averaging `-0.37σ` after inter-rebalance drift) during the `2026Q2` momentum reversal;
   3. *Cash drag*: holding a 5% cash reserve cost `75–91 bps/yr` mechanically during the strong OOS rally (CSI 1000 TR `+30.4%` and CSI 500 TR `+35.4%` cumulative; evaluated against `95% TR`, IR rises to `1.45` for Linear and `0.75` for Blended).
-- **Next-version hypotheses** (to be tested strictly on fresh unseen data from Oct 2026 onward): annual walk-forward LightGBM retraining, faster/adaptive signal smoothing, and real IM/IC futures roll-curve modeling.
+- **Post-V1 extensions & next-version boundaries**: Real IM/IC contract roll-curve hedging, PyTorch neural-network ablation, and AUM capacity / market-impact optimization have since been audited in **Section 1.3** below (strictly preserving the `2024-12-31` IS cutoff and never modifying the frozen V1.0 OOS record); any production promotion remains gated on fresh unseen data from Oct 2026 onward.
 
 > **Glossary**: `TR` = Total Return benchmark (dividends reinvested); `IR` = Information Ratio; `TE` = Annualized Tracking Error; `Excess MDD` = Excess Maximum Drawdown; `ResBeta` = OLS Residual Beta vs. index; `IM` / `IC` = CSI 1000 / CSI 500 index futures; `BE_0` = Annualized futures discount where net hedged return equals `0%`; `DSR` = Deflated Sharpe Ratio (Bailey & López de Prado, 2014); `N*` = Maximum independent trials sustainable at `DSR = 0.95`.
+
+### 1.3 Post-V1 Research Extensions (Strict IS `≤ 2024-12-31` & Post-V1 Diagnostic)
+
+All model-selection extensions below were conducted strictly on `≤ 2024-12-31` (`0` post-2024 rows; `88 / 88` frozen V1.0 artifact checksums verified unchanged), keeping the one-shot V1.0 OOS benchmark intact. Together they test three institutional questions: **deep-learning complementarity**, **real futures roll-curve basis risk**, and **large-AUM market-impact capacity**.
+
+1. **PyTorch Neural Network Comparison & Disciplined `NO-GO` (`2019–2024` IS, 8 Controlled Arms)**:
+   - Evaluated 8 walk-forward PyTorch architectures (`ResMLP`, `GatedMLP`, cross-sectional IC loss, and FiLM macro-regime conditioning) on the exact same daily tabular feature set as LightGBM (`91–92` features, 21-day purge).
+   - **Macro FiLM conditioning was falsified**: none of the FiLM arms outperformed the plain no-macro `ResMLP`.
+   - **High collinearity with GBDT triggered `NO-GO`**: the 3-seed bagged `ResMLP` delivered solid standalone signal (`CSI 1000 6y EMA10 RankIC = 0.1188`, `6/6` positive years vs. LightGBM `0.1246`), but exhibited **`0.895` cross-sectional correlation with LightGBM** on CSI 1000 (`0.903` full market, `0.866` CSI 500)—far higher than Linear vs. LightGBM (`0.442`). Adding NN into a tri-track QP gave mixed 2x-cost results (`+0.068` IR on CSI 1000 from `2.27` to `2.34`, but `-0.187` IR on CSI 500 from `1.18` to `0.99`), failing pre-registered promotion gates and resulting in an explicit **`NO-GO`** decision.
+2. **Real CFFEX `IM` / `IC` Futures Roll-Curve Hedging Audit (Close MTM, `T-2` Roll, `0.23 bp` Comm. + `2 bp` One-Way Slippage)**:
+   - Replaced static `4%` discount assumptions with actual CFFEX `IM` and `IC` daily contract prices across front-month (`~12.4` rolls/yr) and quarterly (`~4.2` rolls/yr) roll schedules:
+
+| Window & Contract (`T-2` Front-Month Roll, 1x Equity Cost, V1.0 Blended QP) | Static 4% Hedge (Ann / Sharpe / Vol) | Real CFFEX Hedge (Ann / Sharpe / Vol / MDD) | Realized Eff. Discount (Quoted Disc.) | Realized Basis Drag / Roll Cost |
+|---|---:|---:|---:|---:|
+| IS Post-IM Listing (`2022.07–2024.12`) — CSI 1000 / `IM` | +5.59% / 1.63 / 3.36% | **+1.38% / 0.26 / 5.94% / 8.68%** | **8.74%** (matched `8.89%`) | Deepening basis + vol expansion |
+| IS 6-Year (`2019–2024`) — CSI 500 / `IC` | +4.71% / 1.22 / 3.85% | **+0.92% / 0.19 / 5.72% / 11.63%** | **8.32%** (matched `8.43%`) | Deepening basis + vol expansion |
+| Post-V1 Diagnostic (`2025.01–2026.09`) — CSI 1000 / `IM` (Blended) | +1.35% / 0.35 / — | **-5.81% / -1.05 / 5.55% / 13.63%** | **12.81%** (`14.26%`) | `12.17%/yr` / `0.46%/yr` |
+| Post-V1 Diagnostic (`2025.01–2026.09`) — CSI 1000 / `IM` (Linear) | +4.25% / 1.05 / — | **-3.12% / -0.54 / 5.61% / 10.72%** | **12.82%** (`14.26%`) | `12.17%/yr` / `0.46%/yr` |
+| Post-V1 Diagnostic (`2025.01–2026.09`) — CSI 500 / `IC` (Blended) | -0.82% / -0.14 / — | **-6.31% / -1.10 / 5.79% / 16.40%** | **10.85%** (`12.16%`) | `10.24%/yr` / `0.46%/yr` |
+
+   - **Takeaway**: Static `4%` stress tests understate both the *level* (`8.3%–12.8%` effective drag) and the *daily basis volatility* (expanding hedged volatility from `3.36%` to `5.94%` in IS) of A-share small/mid-cap index futures; explicit roll-curve and basis-regime modeling is essential whenever stock alpha (`+7.5%` to `+13.6%`) sits near prevailing futures discounts.
+3. **Market-Impact & AUM Capacity Frontier (`2019–2024` IS, 160-Cell Grid Across `¥100M–¥5B` AUM)**:
+   - Evaluated ex-post square-root market impact ($Y = 0.5$ baseline; cross-checked over 96 cells spanning $Y \in \{0.3, 0.5, 0.7\}$ and `actual_amount` vs. `causal_adv20`) comparing baseline QP (`E0`), `10%` POV cap (`E1`), quadratic impact QP (`E2`), and 3/2 power-cone SOCP (`E3`/`E4`):
+
+| CSI 1000 Blended QP (`2019–2024`, 1x Fee + Ex-Post Impact `Y=0.5`) | `¥100M` AUM (Net Ex / IR / Drag) | `¥500M` AUM (Net Ex / IR / Drag) | `¥2B` AUM (Net Ex / IR / Drag) | `¥5B` AUM (Net Ex / IR / Drag) | `¥5B` P99 POV Cut | Mean Solve | Gate 1–2 |
+|---|---:|---:|---:|---:|---:|---:|---|
+| `E0` Baseline QP (No Impact Term) | +12.78% / 2.54 / 127 bps | +10.92% / 2.18 / 284 bps | +7.63% / 1.52 / 568 bps | +3.91% / 0.76 / 899 bps | — | — | Anchor |
+| `E1` Hard `10%` POV Cap Only | +12.78% / 2.54 / 127 bps | +11.02% / 2.20 / 270 bps | +8.93% / 1.83 / 387 bps | +7.73% / 1.62 / 395 bps | -84.3% | 137 ms | Pass |
+| **`E2` Quadratic Impact QP (Winner)** | **+12.30% / 2.50 / 79 bps** | **+10.90% / 2.30 / 96 bps** | **+10.74% / 2.38 / 99 bps** | **+9.89% / 2.29 / 98 bps** | **-94.1%** | **134 ms** | **Pass** |
+| `E3` 3/2 Power-Cone SOCP | +11.23% / 2.36 / 43 bps | +10.98% / 2.40 / 54 bps | +9.78% / 2.24 / 62 bps | +9.14% / 2.17 / 69 bps | -93.9% | 207 ms | Fail (Low-AUM) |
+
+   - **Occam's Razor takeaway**: Under `¥5B` AUM, baseline QP net excess collapses from `+12.78%` (`IR 2.54`) to `+3.91%` (`IR 0.76`). The simpler **Quadratic Impact QP (`E2`)** restores net excess to **`+9.89%` (`IR 2.29`, `+1.53` IR recovery)**, cuts impact drag from `899 bps/yr` to `98 bps/yr`, trims P99 POV by `94.1%`, solves faster (`134 ms` vs. `207 ms`), and preserves low-AUM `¥100M` IR (`2.50` vs. `2.54`), outperforming the heavier 3/2 power-cone SOCP (`E3`, which over-penalized `¥100M` to `IR 2.36` and failed the low-AUM non-degradation gate).
 
 ---
 
