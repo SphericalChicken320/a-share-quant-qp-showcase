@@ -81,7 +81,7 @@ All model selection and optimizer comparisons below were run strictly on `≤ 20
 
    - **Takeaway**: Static `4%` stress tests understate both the *level* (`8.3%–12.8%/yr` effective drag) and the *daily basis volatility* (lifting IS hedged vol from `3.36%` to `5.94%`) of small/mid-cap index futures. When equity alpha (`+7.5%` to `+13.6%`) sits close to prevailing discounts, active basis and roll-curve management decides whether a market-neutral book makes money.
 3. **Market-Impact & AUM Capacity Frontier (`2019–2024` IS, 160-Cell Grid Across `¥100M–¥5B` AUM)**:
-   - Evaluated ex-post square-root market impact ($Y = 0.5$ baseline; cross-checked across 96 cells spanning $Y \in \{0.3, 0.5, 0.7\}$ and `actual_amount` vs. `causal_adv20`), comparing baseline QP (`E0`), a hard `10%` POV cap (`E1`), quadratic impact QP (`E2`), and a 3/2 power-cone SOCP (`E3`/`E4`):
+   - Evaluated ex-post square-root market impact ($Y = 0.5$ baseline; cross-checked across 96 cells spanning $Y \in \lbrace 0.3, 0.5, 0.7 \rbrace$ and `actual_amount` vs. `causal_adv20`), comparing baseline QP (`E0`), a hard `10%` POV cap (`E1`), quadratic impact QP (`E2`), and a 3/2 power-cone SOCP (`E3`/`E4`):
 
 | CSI 1000 Blended QP (`2019–2024`, 1x Fee + Ex-Post Impact `Y=0.5`) | `¥100M` AUM (Net Ex / IR / Drag) | `¥500M` AUM (Net Ex / IR / Drag) | `¥2B` AUM (Net Ex / IR / Drag) | `¥5B` AUM (Net Ex / IR / Drag) | `¥5B` P99 POV Cut | Mean Solve | Criteria 1–2 |
 |---|---:|---:|---:|---:|---:|---:|---|
@@ -107,11 +107,19 @@ All model selection and optimizer comparisons below were run strictly on `≤ 20
    - Uses the $T \times T$ Gram matrix $G = R R^\top$ to compute exact full-rank Ledoit-Wolf (2004) shrinkage covariance in $O(T^2 N)$ time (matching the dense $N \times N$ matrix within `< 1e-10`), keeping QP solves fast at $N = 1,000+$ stocks.
 4. **Fixed-Hyperparameter Benchmark-Anchored Convex QP (`qp_optimizer.py`)**:
    - Solves the convex QP with pre-fixed hyperparameters (no in-sample grid search over risk or turnover penalties):
-     $$\max_{w}\; \alpha_{\text{ann}}^\top w - \frac{\gamma}{2} \cdot 252 \cdot (w - w_b)^\top \hat{\Sigma}_{\text{LW}} (w - w_b) - \lambda_{\text{turn}} \|w - w_{\text{prev}}\|_1$$
+
+     $$
+     \max_{w} \; \alpha_{\text{ann}}^\top w - \frac{\gamma}{2} \cdot 252 \cdot (w - w_b)^\top \hat{\Sigma}_{\text{LW}} (w - w_b) - \lambda_{\text{turn}} \lVert w - w_{\text{prev}} \rVert_1
+     $$
+
    - Enforces a `95%` equity weight target, single-stock active and absolute caps, 8 Barra-style active bounds (`±0.25σ` on `Size_Large, Beta120, Vol60, Liq_High`; `±0.35σ` on `Value_BP, Mom120, Rev20, DivYield`), constituent floor, causal limit-up/down and suspension locks, and deterministic infeasibility fallback (`CLARABEL` primary, `OSQP` backup).
 5. **Index-Futures Market-Neutral Hedging (`futures_hedge.py`)**:
    - Measures long-only alpha against `TR` while settling the short futures leg against the spot Price Index (avoiding double-counting dividends already priced into futures basis), with explicit margin dilution ($K = 1 + 0.15 \times 0.95 = 1.1425$):
-     $$r_{\text{neutral}}(t) = \frac{r_{\text{long}}(t) - h \cdot r_{\text{idx,price}}(t) - h \cdot d_{\text{ann}} / 252}{1 + m \cdot h}$$
+
+     $$
+     r_{\text{neutral}}(t) = \frac{r_{\text{long}}(t) - h \cdot r_{\text{idx,price}}(t) - h \cdot d_{\text{ann}} / 252}{1 + m \cdot h}
+     $$
+
      where $h = 0.95$ matches equity exposure, $m = 0.15$ is the futures margin rate, and $d_{\text{ann}}$ is the annualized futures discount.
    - Stress-tests `0%, 4%, 6%, and 8%` annualized discounts and solves exact breakeven discounts for `Ann. Return = 0%` (`BE_0`) and `Sharpe = 1.0`.
 6. **Multiple-Testing Statistical Audit (`stats_audit.py`)**:
