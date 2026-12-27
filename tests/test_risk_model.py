@@ -1,4 +1,4 @@
-"""Unit tests for 8-dim Lite-Barra styles and exact O(T^2 N) Ledoit-Wolf shrinkage."""
+"""Unit tests for 8 Barra-style factors and exact O(T^2 N) Ledoit-Wolf shrinkage."""
 from __future__ import annotations
 
 import numpy as np

@@ -288,7 +288,7 @@ def _save_showcase_figure(
     ax0.spines["top"].set_visible(False)
     ax0.spines["right"].set_visible(False)
 
-    # --- Panel B: Max |Active Style Exposure| Across 8 Lite-Barra Styles ---
+    # --- Panel B: Max |Active Style Exposure| Across 8 Barra-Style Factors ---
     ax1 = axes[1]
     y_pos = np.arange(len(style_names))
     bar_h = 0.36
@@ -314,7 +314,7 @@ def _save_showcase_figure(
     ax1.set_yticklabels(style_names)
     ax1.invert_yaxis()
     ax1.set_xlabel("Max |Active Style Exposure| (σ)")
-    ax1.set_title("B. 8-Dim Lite-Barra Style Neutralization")
+    ax1.set_title("B. 8 Barra-Style Exposure Control")
     ax1.grid(True, axis="x", linestyle=":", alpha=0.9)
     ax1.legend(loc="lower right", frameon=True, facecolor="white", framealpha=0.92, fontsize=8.0)
     ax1.spines["top"].set_visible(False)
@@ -489,7 +489,7 @@ def main() -> None:
         f"Analytical Linear+ML Blend IR (rho=0.10): {blend_ir_demo:.2f}"
     )
 
-    # 3. Strictly Causal 8-Dim Lite-Barra Style Panels
+    # 3. Strictly Causal 8 Barra-Style Panels
     style_panels = build_lite_barra_style_panels(
         post_adj_close, amount, circ_mv, pb, dv_ratio, pool_mask
     )

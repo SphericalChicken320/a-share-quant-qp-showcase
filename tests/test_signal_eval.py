@@ -123,7 +123,7 @@ def test_purged_walk_forward_splits_enforce_strict_causal_gap() -> None:
 
 
 def test_theoretical_blend_ir_matches_closed_form() -> None:
-    # Two identical IR=1.5 tracks at zero correlation -> sqrt(2) * 1.5
+    # Two identical IR=1.5 streams at zero correlation -> sqrt(2) * 1.5
     assert theoretical_blend_ir(1.5, 1.5, 0.0) == pytest.approx(1.5 * math.sqrt(2.0), abs=1e-12)
     # Perfect correlation -> no diversification gain
     assert theoretical_blend_ir(1.5, 1.5, 1.0) == pytest.approx(1.5, abs=1e-12)

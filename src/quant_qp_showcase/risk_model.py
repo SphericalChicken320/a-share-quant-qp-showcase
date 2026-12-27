@@ -146,7 +146,7 @@ def build_lite_barra_style_panels(
     market_return: pd.Series | None = None,
     mad_sigma: float = 3.0,
 ) -> dict[str, pd.DataFrame]:
-    """Build 8 strictly causal, cross-sectionally standardized Lite-Barra style panels."""
+    """Build 8 strictly causal, cross-sectionally standardized Barra-style panels."""
     pool_df = _ensure_datetime_index(pool_mask).fillna(False).astype(bool)
     close_df = _ensure_datetime_index(close)
     amount_df = _ensure_datetime_index(amount)

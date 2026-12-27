@@ -357,7 +357,7 @@ def theoretical_blend_ir(
     vol_a: float = 1.0,
     vol_b: float = 1.0,
 ) -> float:
-    """Analytical blended Information Ratio for combining two active return tracks.
+    """Analytical blended Information Ratio for combining two active return streams.
 
     For equal tracking errors (``vol_a == vol_b == 1.0``) and 50/50 weights:
         ``IR_blend = 0.5 * (IR_a + IR_b) / sqrt(0.5 * (1 + corr))``
