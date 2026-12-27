@@ -108,19 +108,19 @@
 4. **事前固定超参的基准锚定凸二次规划（`qp_optimizer.py`）**：
    - 风险与换手惩罚系数事前固定，不在样本内做网格搜索：
 
-     $$
-     \max_{w} \; \alpha_{\text{ann}}^\top w - \frac{\gamma}{2} \cdot 252 \cdot (w - w_b)^\top \hat{\Sigma}_{\text{LW}} (w - w_b) - \lambda_{\text{turn}} \lVert w - w_{\text{prev}} \rVert_1
-     $$
+     ```math
+     \max_{w}\; \alpha_{\text{ann}}^\top w - \frac{\gamma}{2} \cdot 252 \cdot (w - w_b)^\top \hat{\Sigma}_{\text{LW}} (w - w_b) - \lambda_{\text{turn}} \|w - w_{\text{prev}}\|_1
+     ```
 
    - 约束包含 `95%` 股票总仓位、个股主动偏离与绝对权重上限、8 维 Barra 主动风格约束（核心风格 `Size_Large / Beta120 / Vol60 / Liq_High` 为 `±0.25σ`，次级风格 `Value_BP / Mom120 / Rev20 / DivYield` 为 `±0.35σ`）、成分股权重下限，以及严格 PIT 涨跌停/停牌锁仓；主求解器为 `CLARABEL`，备选 `OSQP`，并内置不可行时的确定性分层回退逻辑。
 5. **股指期货市场中性对冲核算（`futures_hedge.py`）**：
    - 现货多头超额对标全收益 `TR`，期货空头按现货价格指数结算（避免把贴水中已隐含的预期分红重复扣减），并显式计入期货保证金资金占用（资金稀释系数 $K = 1 + 0.15 \times 0.95 = 1.1425$）：
 
-     $$
+     ```math
      r_{\text{neutral}}(t) = \frac{r_{\text{long}}(t) - h \cdot r_{\text{idx,price}}(t) - h \cdot d_{\text{ann}} / 252}{1 + m \cdot h}
-     $$
+     ```
 
-     其中 $h = 0.95$ 对应股票仓位，$m = 0.15$ 为期货保证金比例，$d_{\text{ann}}$ 为年化期货贴水率。
+     其中股票对冲比例 $h = 0.95$，期货保证金比例 $m = 0.15$，年化期货贴水率为 $d_{\text{ann}}$。
    - 支持 `0%、4%、6%、8%` 年化贴水压测，并用二分法反解零收益盈亏平衡贴水（`BE_0`）与 `Sharpe = 1.0` 贴水阈值。
 6. **多重检验与自相关校正统计审计（`stats_audit.py`）**：
    - 实现 Newey-West lag-5 Bartlett 方差膨胀因子（`NW-VIF`）、有效样本量 $T_{\text{eff}} = T / \text{VIF}$、Lo/Mertens 高阶矩夏普标准误、概率夏普比率（`PSR`）、Deflated Sharpe Ratio（`DSR`）、`DSR = 0.95` 下最大可承受试验次数 $N^*$ 及 Benjamini-Hochberg FDR（`BH-q`）。

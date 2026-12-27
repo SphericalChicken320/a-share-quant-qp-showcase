@@ -108,17 +108,17 @@ All model selection and optimizer comparisons below were run strictly on `≤ 20
 4. **Fixed-Hyperparameter Benchmark-Anchored Convex QP (`qp_optimizer.py`)**:
    - Solves the convex QP with pre-fixed hyperparameters (no in-sample grid search over risk or turnover penalties):
 
-     $$
-     \max_{w} \; \alpha_{\text{ann}}^\top w - \frac{\gamma}{2} \cdot 252 \cdot (w - w_b)^\top \hat{\Sigma}_{\text{LW}} (w - w_b) - \lambda_{\text{turn}} \lVert w - w_{\text{prev}} \rVert_1
-     $$
+     ```math
+     \max_{w}\; \alpha_{\text{ann}}^\top w - \frac{\gamma}{2} \cdot 252 \cdot (w - w_b)^\top \hat{\Sigma}_{\text{LW}} (w - w_b) - \lambda_{\text{turn}} \|w - w_{\text{prev}}\|_1
+     ```
 
    - Enforces a `95%` equity weight target, single-stock active and absolute caps, 8 Barra-style active bounds (`±0.25σ` on `Size_Large, Beta120, Vol60, Liq_High`; `±0.35σ` on `Value_BP, Mom120, Rev20, DivYield`), constituent floor, causal limit-up/down and suspension locks, and deterministic infeasibility fallback (`CLARABEL` primary, `OSQP` backup).
 5. **Index-Futures Market-Neutral Hedging (`futures_hedge.py`)**:
    - Measures long-only alpha against `TR` while settling the short futures leg against the spot Price Index (avoiding double-counting dividends already priced into futures basis), with explicit margin dilution ($K = 1 + 0.15 \times 0.95 = 1.1425$):
 
-     $$
+     ```math
      r_{\text{neutral}}(t) = \frac{r_{\text{long}}(t) - h \cdot r_{\text{idx,price}}(t) - h \cdot d_{\text{ann}} / 252}{1 + m \cdot h}
-     $$
+     ```
 
      where $h = 0.95$ matches equity exposure, $m = 0.15$ is the futures margin rate, and $d_{\text{ann}}$ is the annualized futures discount.
    - Stress-tests `0%, 4%, 6%, and 8%` annualized discounts and solves exact breakeven discounts for `Ann. Return = 0%` (`BE_0`) and `Sharpe = 1.0`.
