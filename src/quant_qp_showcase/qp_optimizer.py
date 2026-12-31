@@ -69,7 +69,7 @@ SolveTier = Literal[
 
 @dataclass(frozen=True)
 class BenchmarkQpSpec:
-    """Pre-registered declarative specification for a benchmark-anchored QP sleeve."""
+    """Pre-registered declarative specification for a benchmark-anchored QP portfolio."""
 
     arm_id: str
     index_code: str = "000852.SH"
